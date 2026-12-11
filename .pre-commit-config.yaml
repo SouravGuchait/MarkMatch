@@ -19,6 +19,12 @@ repos:
         args: [--check-only, --diff]
         types: [python]
 
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+
   - repo: local
     hooks:
       - id: basedpyright
@@ -27,3 +33,10 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
+
+      - id: forbid-market-dumps
+        name: forbid market raw and snapshots
+        entry: uv run --no-sync python scripts/check_no_market_dumps.py
+        language: system
+        types: [file]
+        pass_filenames: true

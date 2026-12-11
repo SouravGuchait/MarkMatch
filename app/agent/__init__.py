@@ -1,0 +1,1 @@
+"""Investigation graph package."""
