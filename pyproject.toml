@@ -1,17 +1,62 @@
 [project]
 name = "markmatch"
 version = "0.1.0"
-description = "Add your description here"
+description = "Evidence-locked, human-in-the-loop trade-break investigator."
 readme = "README.md"
 authors = [
     { name = "SouravGuchait", email = "souravguchait066@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "celery==5.7.0",
+    "fastapi==0.167.0",
+    "pydantic-settings==2.16.4",
+    "requests==2.34.2",
+]
 
 [project.scripts]
-markmatch = "markmatch:main"
+markmatch = "app.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.2",
+    "black==26.10.1",
+    "detect-secrets==1.5.0",
+    "httpx==0.29.0",
+    "isort==9.0.2",
+    "pre-commit>=4.7.0",
+    "pytest==9.2.0",
+    "ruff==0.9.9",
+]
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "scripts"]
+
+[tool.basedpyright]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+stubPath = "typings"
+include = ["app", "tests", "scripts/check_no_market_dumps.py", "data/market/fetch_massive_fx.py"]
+
+[[tool.basedpyright.executionEnvironments]]
+root = "data/market"
+extraPaths = ["."]
+reportUnknownVariableType = "none"
+reportUnknownArgumentType = "none"
+reportUnknownMemberType = "none"
