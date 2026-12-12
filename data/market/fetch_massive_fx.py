@@ -21,10 +21,8 @@ Behaviour guarantees
 from __future__ import annotations
 
 import argparse
-import csv
+import email.utils
 import hashlib
-import io
-import json
 import os
 import random
 import re
@@ -32,19 +30,21 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
 
+from app.schema.fetch_market_data import Call, CliArgs, HttpResponse, HttpSession, Ready, Window
+from data.parser.csvWriter import serialise_csv, serialise_json, write_atomic_pair
+
 DEFAULT_BASE_URL = "https://api.massive.com"
 MAX_API_ATTEMPTS = 3
 MIN_ATTEMPTS = 1
-MAX_ATTEMPTS_CAP = 5
+MAX_ATTEMPTS_CAP = 3
 TIMEOUT_SECONDS = 30
-MAX_RETRY_AFTER_SECONDS = 60
+MAX_RETRY_AFTER_SECONDS = 20
 MAX_BACKOFF_SECONDS = 20
 MAX_PAGES = 100
 WEEKDAY_SATURDAY = 5
@@ -93,76 +93,6 @@ class _Stop(Exception):
         self.text = text
 
 
-class HttpResponse:
-    """Status, headers, and a JSON body. Adapts both requests and test fakes."""
-
-    def __init__(self, status_code: int, headers: Mapping[str, str], payload: object) -> None:
-        self.status_code = status_code
-        self.headers = headers
-        self._payload = payload
-
-    def json(self) -> object:
-        if isinstance(self._payload, BaseException):
-            raise self._payload
-        return self._payload
-
-
-class HttpSession:
-    """HTTP GET plus close. Tests pass their own object with this shape."""
-
-    def get(
-        self,
-        url: str,
-        params: Params | None = None,
-        headers: Mapping[str, str] | None = None,
-        timeout: float | None = None,
-    ) -> HttpResponse:
-        raise NotImplementedError
-
-    def close(self) -> None:
-        raise NotImplementedError
-
-
-@dataclass(frozen=True)
-class CliArgs:
-    start_date: str
-    end_date: str
-    symbols: str
-    out: Path
-    manifest: Path
-    max_attempts: int
-    min_interval_seconds: float
-    weekend_policy: str
-    plan_label: str
-    skip_gitignore_check: bool
-
-
-@dataclass(frozen=True)
-class Ready:
-    args: CliArgs
-    api_key: str
-    base_url: str
-    start: date
-    end: date
-    symbols: list[str]
-
-
-@dataclass(frozen=True)
-class Call:
-    session: HttpSession
-    api_key: str
-    max_attempts: int
-    sleep: Callable[[float], None]
-
-
-@dataclass(frozen=True)
-class Window:
-    start: date
-    end: date
-    expected: set[date]
-    weekend_policy: str
-
-
 class _RequestsSession(HttpSession):
     def __init__(self) -> None:
         self._inner = requests.Session()
@@ -170,9 +100,9 @@ class _RequestsSession(HttpSession):
     def get(
         self,
         url: str,
-        params: Params | None = None,
-        headers: Mapping[str, str] | None = None,
-        timeout: float | None = None,
+        params: Params,
+        headers: Mapping[str, str],
+        timeout: float,
     ) -> HttpResponse:
         response = self._inner.get(
             url,
@@ -295,7 +225,8 @@ def same_origin(url: str, base_url: str) -> bool:
 
 
 def backoff_seconds(attempt: int) -> float:
-    return min(2 ** (attempt - 1), MAX_BACKOFF_SECONDS) + random.random()
+    base = min(2 ** (attempt - 1), MAX_BACKOFF_SECONDS)
+    return min(MAX_BACKOFF_SECONDS, base + random.random())
 
 
 def retry_wait(response: HttpResponse, attempt: int, context: str) -> float:
@@ -303,8 +234,6 @@ def retry_wait(response: HttpResponse, attempt: int, context: str) -> float:
     if retry_after is None:
         return backoff_seconds(attempt)
     wait = _retry_after_seconds(retry_after)
-    if wait is None:
-        return backoff_seconds(attempt)
     if wait > MAX_RETRY_AFTER_SECONDS:
         raise MassiveRequestError(
             f"{context}: server asked to wait {wait:.0f}s "
@@ -313,18 +242,19 @@ def retry_wait(response: HttpResponse, attempt: int, context: str) -> float:
     return max(wait, 0.0)
 
 
-def _retry_after_seconds(retry_after: str) -> float | None:
+def _retry_after_seconds(retry_after: str) -> float:
     try:
         return float(retry_after)
     except ValueError:
-        return None
+        retry_at = email.utils.parsedate_to_datetime(retry_after)
+        if retry_at.tzinfo is None:
+            retry_at = retry_at.replace(tzinfo=UTC)
+        return (retry_at.astimezone(UTC) - datetime.now(UTC)).total_seconds()
 
 
-def request_json(call: Call, url: str, params: Params | None, context: str) -> dict[str, object]:
+def request_json(call: Call, url: str, params: Params, context: str) -> dict[str, object]:
     for attempt in range(MIN_ATTEMPTS, call.max_attempts + 1):
         response = _send(call, url, params, attempt, context)
-        if response is None:
-            continue
         if _should_retry(call, response, attempt, context):
             continue
         return _decode_json(response, context)
@@ -334,29 +264,30 @@ def request_json(call: Call, url: str, params: Params | None, context: str) -> d
 def _send(
     call: Call,
     url: str,
-    params: Params | None,
+    params: Params,
     attempt: int,
     context: str,
-) -> HttpResponse | None:
-    try:
-        return call.session.get(
-            url,
-            params=params,
-            headers={"Authorization": f"Bearer {call.api_key}"},
-            timeout=TIMEOUT_SECONDS,
-        )
-    except (requests.Timeout, requests.ConnectionError) as exc:
-        if attempt == call.max_attempts:
+) -> HttpResponse:
+    while True:
+        try:
+            return call.session.get(
+                url,
+                params=params,
+                headers={"Authorization": f"Bearer {call.api_key}"},
+                timeout=TIMEOUT_SECONDS,
+            )
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            if attempt == call.max_attempts:
+                raise MassiveRequestError(
+                    f"{context}: network failure after {call.max_attempts} attempts "
+                    f"({type(exc).__name__})."
+                ) from None
+            call.sleep(backoff_seconds(attempt))
+            attempt += 1
+        except requests.RequestException as exc:
             raise MassiveRequestError(
-                f"{context}: network failure after {call.max_attempts} attempts "
-                f"({type(exc).__name__})."
+                f"{context}: HTTP request failed ({type(exc).__name__})."
             ) from None
-        call.sleep(backoff_seconds(attempt))
-        return None
-    except requests.RequestException as exc:
-        raise MassiveRequestError(
-            f"{context}: HTTP request failed ({type(exc).__name__})."
-        ) from None
 
 
 def _should_retry(call: Call, response: HttpResponse, attempt: int, context: str) -> bool:
@@ -397,7 +328,7 @@ def fetch_one_symbol(
 ) -> list[Bar]:
     context = f"{symbol} {start_date}..{end_date}"
     url = f"{base_url}/v2/aggs/ticker/{symbol}/range/1/day/{start_date}/{end_date}"
-    params: Params | None = {"adjusted": "true", "sort": "asc", "limit": PAGE_LIMIT}
+    params: Params = {"adjusted": "true", "sort": "asc", "limit": PAGE_LIMIT}
     rows: list[Bar] = []
     seen_urls: set[str] = set()
     pages = 0
@@ -407,7 +338,7 @@ def fetch_one_symbol(
         data = request_json(call, url, params, context)
         rows.extend(_bars_from_page(data, symbol, context))
         url = _next_page(data, base_url, seen_urls, context)
-        params = None
+        params = params
     return rows
 
 
@@ -423,6 +354,13 @@ def _bars_from_page(data: dict[str, object], symbol: str, context: str) -> list[
     raw = data.get("results") or []
     if not isinstance(raw, list):
         raise MassiveRequestError(f"{context}: malformed bar (no timestamp).")
+    result_count = data.get("resultsCount")
+    if (
+        isinstance(result_count, bool)
+        or not isinstance(result_count, int)
+        or result_count != len(raw)
+    ):
+        raise MassiveRequestError(f"{context}: response resultsCount does not match its bars.")
     return [_one_bar(item, symbol, context) for item in raw]
 
 
@@ -462,9 +400,10 @@ def _millis(raw: object) -> int:
 
 
 def _scalar(raw: object) -> BarScalar:
-    if raw is None or isinstance(raw, str | int | float):
-        return raw
-    return str(raw)
+    try:
+        return str(raw)
+    except MassiveRequestError as e:
+        raise MassiveRequestError(f"Invalid scalar value: {raw}") from e
 
 
 def _next_page(data: dict[str, object], base_url: str, seen: set[str], context: str) -> str:
@@ -550,26 +489,6 @@ def _reject_missing(symbol: str, kept: list[Bar], expected: set[date]) -> None:
 
 def _observation_key(row: Bar) -> str:
     return str(row["observation_ts"])
-
-
-def serialise_csv(rows: list[Bar]) -> bytes:
-    buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=CSV_COLUMNS, lineterminator="\n")
-    writer.writeheader()
-    for row in sorted(rows, key=_csv_key):
-        writer.writerow(row)
-    return buf.getvalue().encode("utf-8")
-
-
-def _csv_key(row: Bar) -> tuple[str, str]:
-    return str(row["ticker"]), str(row["observation_ts"])
-
-
-def write_atomic(path: Path, data: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_bytes(data)
-    os.replace(tmp, path)
 
 
 def is_gitignored(path: Path) -> bool | None:
@@ -702,6 +621,11 @@ def _fetch_and_write(
     except (MassiveRequestError, ValueError) as exc:
         print(f"Market data download failed: {exc}", file=sys.stderr)
         return 1
+    except OSError:
+        print(
+            "Market data download failed: could not commit the complete snapshot.", file=sys.stderr
+        )
+        return 1
     finally:
         if own_session:
             active.close()
@@ -733,11 +657,14 @@ def _collect(
 def _write_outputs(ready: Ready, rows_by_symbol: dict[str, list[Bar]]) -> int:
     cleaned = validate_snapshot(rows_by_symbol, ready.start, ready.end, ready.args.weekend_policy)
     all_rows = [row for rows in cleaned.values() for row in rows]
-    csv_bytes = serialise_csv(all_rows)
+    csv_bytes = serialise_csv(
+        all_rows,
+        CSV_COLUMNS,
+        sort_by=("ticker", "observation_ts"),
+    )
     snapshot_id = hashlib.sha256(csv_bytes).hexdigest()
     manifest_bytes = _manifest_bytes(ready, cleaned, all_rows, snapshot_id)
-    write_atomic(ready.args.out, csv_bytes)
-    write_atomic(ready.args.manifest, manifest_bytes)
+    write_atomic_pair(ready.args.out, csv_bytes, ready.args.manifest, manifest_bytes)
     print(f"\nSaved {len(all_rows)} bars to {ready.args.out}")
     print(f"Snapshot ID: {snapshot_id}")
     print(f"Manifest: {ready.args.manifest}")
@@ -773,7 +700,7 @@ def _manifest_bytes(
         "permission_status": "unconfirmed",
         "license_review_required_before_sharing": True,
     }
-    return (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    return serialise_json(manifest)
 
 
 def main() -> int:

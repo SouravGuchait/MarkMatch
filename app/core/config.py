@@ -19,6 +19,8 @@ class Settings(BaseSettings):
 
     database_url: str = ""
     async_database_url: str = ""
+    migrator_database_url: str = ""
+    loader_database_url: str = ""
     redis_url: str = ""
     cors_origins: str = ""
     amqp_url: str = ""

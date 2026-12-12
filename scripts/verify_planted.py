@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
 import pymysql
 
+from app.core.config import Settings
 from scripts.load_data import OUT_DIR, connect_mysql
 
 TRUTH_PATH = OUT_DIR / "breaks_truth.json"
@@ -75,8 +75,8 @@ def run(url: str, truth_path: Path = TRUTH_PATH) -> int:
 
 
 def main() -> int:
-    """Verify using LOADER_DATABASE_URL from the process environment."""
-    url = os.environ.get("LOADER_DATABASE_URL", "")
+    """Verify using LOADER_DATABASE_URL from the external settings file."""
+    url = Settings().loader_database_url
     if not url:
         print("LOADER_DATABASE_URL is required", file=sys.stderr)
         return 2

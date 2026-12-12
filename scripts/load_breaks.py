@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import sys
 from datetime import date
 from decimal import Decimal
@@ -10,6 +9,7 @@ from decimal import Decimal
 import pymysql
 from pymysql.err import IntegrityError
 
+from app.core.config import Settings
 from app.domain.detection import (
     DetectedBreak,
     InternalLine,
@@ -46,7 +46,10 @@ def run(url: str) -> int:
 def _replace_breaks(connection: pymysql.Connection) -> None:
     cursor = connection.cursor()
     dataset_id = _dataset_id(cursor)
-    numbered = assign_break_ids(detect(_internals(cursor), _statements(cursor), _THRESHOLD))
+    statements = _statements(cursor)
+    comparison_dates = {item.val_date for item in statements}
+    internals = _internals(cursor, comparison_dates)
+    numbered = assign_break_ids(detect(internals, statements, _THRESHOLD))
     _delete_breaks(cursor, dataset_id)
     for break_id, item in numbered:
         _insert_break(cursor, break_id, item, dataset_id)
@@ -60,13 +63,16 @@ def _dataset_id(cursor: pymysql.cursors.Cursor) -> str:
     return str(row[0])
 
 
-def _internals(cursor: pymysql.cursors.Cursor) -> list[InternalLine]:
+def _internals(
+    cursor: pymysql.cursors.Cursor,
+    comparison_dates: set[date],
+) -> list[InternalLine]:
     cursor.execute("""
         SELECT v.trade_id, t.cpty_id, t.cpty_ref, v.val_date, t.ccy, v.mtm_usd
         FROM valuations_internal v
         JOIN trades t ON t.trade_id = v.trade_id
         """)
-    return [
+    rows = [
         InternalLine(
             trade_id=str(trade_id),
             cpty_id=str(cpty_id),
@@ -77,6 +83,15 @@ def _internals(cursor: pymysql.cursors.Cursor) -> list[InternalLine]:
         )
         for trade_id, cpty_id, cpty_ref, val_date, ccy, mtm_usd in cursor.fetchall()
     ]
+    return filter_comparison_dates(rows, comparison_dates)
+
+
+def filter_comparison_dates(
+    internals: list[InternalLine],
+    comparison_dates: set[date],
+) -> list[InternalLine]:
+    """Exclude internal valuations outside counterparty reporting dates."""
+    return [item for item in internals if item.val_date in comparison_dates]
 
 
 def _statements(cursor: pymysql.cursors.Cursor) -> list[StatementLine]:
@@ -155,8 +170,8 @@ def _as_date(value: object) -> date:
 
 
 def main() -> int:
-    """Load breaks using LOADER_DATABASE_URL from the process environment."""
-    url = os.environ.get("LOADER_DATABASE_URL", "")
+    """Load breaks using LOADER_DATABASE_URL from the external settings file."""
+    url = Settings().loader_database_url
     if not url:
         print("LOADER_DATABASE_URL is required", file=sys.stderr)
         return 2

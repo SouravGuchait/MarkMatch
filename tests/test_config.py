@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic_settings import SettingsConfigDict
 
-from app.core.config import Settings
+from app.core.config import ENV_FILE, Settings
 
 
 def _load_isolated(env_file: Path) -> Settings:
@@ -34,3 +34,9 @@ def test_settings_build_without_env_file(tmp_path: Path, monkeypatch: pytest.Mon
     assert isinstance(settings.senior_gate_usd, Decimal)
     assert settings.senior_gate_usd == Decimal("25000")
     assert settings.database_url == ""
+    assert settings.migrator_database_url == ""
+    assert settings.loader_database_url == ""
+
+
+def test_settings_use_the_required_external_env_file() -> None:
+    assert Path.home() / ".config" / "env_vars" / "mark_match" / ".env" == ENV_FILE
