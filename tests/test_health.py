@@ -4,9 +4,16 @@ from collections.abc import Awaitable, Callable, Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from fastapi.testclient import TestClient as Response
 
 from app.api import health
 from app.api.main import app
+
+
+def _json_object(response: Response) -> dict[str, object]:
+    payload = response.json()
+    assert isinstance(payload, dict)
+    return payload
 
 
 @pytest.fixture
@@ -36,21 +43,21 @@ def test_ready_reports_mysql_down(client: TestClient, monkeypatch: pytest.Monkey
     _patch(monkeypatch, mysql="down", redis_status="ok", broker="ok", pinecone="skipped")
     response = client.get("/ready")
     assert response.status_code == 503
-    assert response.json()["mysql"] == "down"
+    assert _json_object(response)["mysql"] == "down"
 
 
 def test_ready_reports_redis_down(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     _patch(monkeypatch, mysql="ok", redis_status="down", broker="ok", pinecone="skipped")
     response = client.get("/ready")
     assert response.status_code == 503
-    assert response.json()["redis"] == "down"
+    assert _json_object(response)["redis"] == "down"
 
 
 def test_ready_reports_broker_down(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     _patch(monkeypatch, mysql="ok", redis_status="ok", broker="down", pinecone="skipped")
     response = client.get("/ready")
     assert response.status_code == 503
-    assert response.json()["broker"] == "down"
+    assert _json_object(response)["broker"] == "down"
 
 
 def test_ready_ignores_pinecone_timeout(
@@ -60,7 +67,7 @@ def test_ready_ignores_pinecone_timeout(
     _patch(monkeypatch, mysql="ok", redis_status="ok", broker="ok", pinecone="unreachable")
     response = client.get("/ready")
     assert response.status_code == 200
-    body = response.json()
+    body = _json_object(response)
     assert body["status"] == "ok"
     assert body["pinecone"] == "unreachable"
 

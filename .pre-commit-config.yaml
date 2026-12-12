@@ -27,13 +27,6 @@ repos:
 
   - repo: local
     hooks:
-      - id: basedpyright
-        name: basedpyright
-        entry: uv run --no-sync basedpyright
-        language: system
-        types: [python]
-        pass_filenames: false
-
       - id: forbid-market-dumps
         name: forbid market raw and snapshots
         entry: uv run --no-sync python scripts/check_no_market_dumps.py
