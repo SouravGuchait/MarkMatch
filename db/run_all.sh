@@ -18,7 +18,7 @@ set +a
 
 docker compose --env-file "$env_file" run --rm --no-deps \
   --entrypoint python \
-  -v "${root}/db/test_schema.py:/tmp/test_schema.py:ro" \
+  -v "${root}/db/schema_checks.py:/tmp/schema_checks.py:ro" \
   -e MARKMATCH_DB_HOST=mysql \
   -e MYSQL_ROOT_PASSWORD \
   -e MIGRATOR_PASSWORD \
@@ -26,4 +26,4 @@ docker compose --env-file "$env_file" run --rm --no-deps \
   -e LOADER_RW_PASSWORD \
   -e MCP_RO_PASSWORD \
   migrate \
-  /tmp/test_schema.py
+  /tmp/schema_checks.py

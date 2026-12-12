@@ -54,7 +54,6 @@ target-version = ["py312"]
 [tool.isort]
 profile = "black"
 line_length = 100
-skip_glob = ["features/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "scripts"]
