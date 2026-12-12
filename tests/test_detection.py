@@ -94,7 +94,7 @@ def test_break_id_ties_sort_by_line_side() -> None:
 
 def test_duplicate_internal_line_fails() -> None:
     row = _internal("TRD-1", "TRD-1", Decimal("10"))
-    with pytest.raises(ValueError, match="duplicate internal"):
+    with pytest.raises(ValueError, match="duplicate statement line"):
         detect([row, row], [], _THRESHOLD)
 
 
