@@ -1,0 +1,120 @@
+# Pull request CI. The ci job is the merge gate.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python
+
+      - name: Formatting and lint
+        run: |
+          set -euo pipefail
+          uv run ruff check .
+          uv run black --check .
+          uv run isort --check-only .
+          uv run basedpyright
+
+  security:
+    name: security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python
+
+      - name: Dependency scanning
+        run: |
+          set -euo pipefail
+          uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requirements.txt
+          uv export --frozen --only-dev --no-hashes --no-emit-project -o /tmp/requirements-dev.txt
+          uvx pip-audit --requirement /tmp/requirements.txt --requirement /tmp/requirements-dev.txt --progress-spinner off
+
+  tests:
+    name: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python
+
+      - name: Unit tests
+        run: uv run pytest
+
+  stack:
+    name: stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compose stack
+        run: |
+          set -euo pipefail
+          envfile="$(mktemp)"
+          chmod 600 "$envfile"
+          cp .env.example "$envfile"
+          export MARKMATCH_ENV_FILE="$envfile"
+          bash scripts/compose.sh up
+          bash scripts/check_stack.sh
+          bash scripts/compose.sh down -v
+
+  ci:
+    name: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+      - quality
+      - security
+      - tests
+      - stack
+    if: always() && !cancelled()
+    steps:
+      - name: Block merge unless every job passed
+        env:
+          QUALITY: ${{ needs.quality.result }}
+          SECURITY: ${{ needs.security.result }}
+          TESTS: ${{ needs.tests.result }}
+          STACK: ${{ needs.stack.result }}
+        run: |
+          set -euo pipefail
+          failed=0
+          for name in QUALITY SECURITY TESTS STACK; do
+            result="${!name}"
+            if [ "$result" != "success" ]; then
+              echo "$name result: $result"
+              failed=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "Merge blocked until every CI job succeeds."
+            exit 1
+          fi
+          echo "All CI jobs passed."

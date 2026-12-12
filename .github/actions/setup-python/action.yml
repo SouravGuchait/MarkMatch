@@ -1,0 +1,19 @@
+name: Setup Python
+description: Install Python 3.12 and sync the uv lockfile.
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@v5
+      with:
+        enable-cache: true
+
+    - name: Install Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Sync dependencies
+      shell: bash
+      run: uv sync --frozen --all-groups

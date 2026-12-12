@@ -1,0 +1,31 @@
+{
+  "dataset_id": "DS-09f37b7b21a270ba",
+  "generator_seed": 20260101,
+  "market_data_mode": "synthetic_fixture",
+  "market_snapshot_id": "67a2ea1671811d6c0a50e54f5952efc5a2cc302863b240add11ac2e47f626cea",
+  "content_sha256": "586c58ede4a8b029c95619ff92c6e76dd9e46cfcadd0ce7d2dbf5b22d250c933",
+  "start_date": "2026-03-02",
+  "end_date": "2026-03-02",
+  "files": {
+    "counterparties.csv": {
+      "rows": 1,
+      "sha256": "aa08c5548471317a5555884713beadabe36c198bb16654db535d79f34c8d8ec6"
+    },
+    "trades.csv": {
+      "rows": 2,
+      "sha256": "b933ccc005a7d6926f383e6c596b2772036d89f487961e6a4c5f680dcd4da615"
+    },
+    "valuations_internal.csv": {
+      "rows": 2,
+      "sha256": "05d59b34d2c954d1bee1c1e5bf4bce0e57635687625331fc1d737c4bfbd8c019"
+    },
+    "statements_cpty.csv": {
+      "rows": 2,
+      "sha256": "db62a102327290d79a13bf84818a910a03001d691faaff585bc70b58f201808b"
+    },
+    "fx_rates.csv": {
+      "rows": 1,
+      "sha256": "1090db0f02f6a8005cab73ec806d78dd8deb6b1ca743de53bd7b69f70980cc09"
+    }
+  }
+}

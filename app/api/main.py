@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
+from app.api.health import install, lifespan
 from app.core.logging import configure_logging, request_id_var
 
 _logger = logging.getLogger("markmatch.api")
@@ -18,9 +19,10 @@ _logger = logging.getLogger("markmatch.api")
 def create_app() -> FastAPI:
     """Build the ASGI app and install process logging."""
     configure_logging()
-    application = FastAPI()
+    application = FastAPI(lifespan=lifespan)
     application.middleware("http")(bind_request_id)
     application.add_exception_handler(Exception, unhandled_exception)
+    install(application)
     return application
 
 

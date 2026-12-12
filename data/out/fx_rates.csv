@@ -1,0 +1,2 @@
+source,ccy,rate_date,rate_to_usd,rate_kind,anchor_snapshot_id,origin
+ECB_1415,EUR,2026-03-02,1.1000000000,synthetic_fixing,67a2ea1671811d6c0a50e54f5952efc5a2cc302863b240add11ac2e47f626cea,normal

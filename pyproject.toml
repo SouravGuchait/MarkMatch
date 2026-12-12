@@ -8,10 +8,20 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "alembic==1.20.1",
+    "asyncmy==0.3.0",
     "celery==5.7.0",
+    "cryptography==51.0.1",
     "fastapi==0.167.0",
+    "greenlet==3.5.6",
+    "pinecone==10.3.0",
     "pydantic-settings==2.16.4",
+    "pymysql==1.2.4",
+    "redis==8.2.0",
     "requests==2.34.2",
+    "sqlalchemy==2.1.10",
+    "streamlit==1.68.0",
+    "uvicorn==0.56.0",
 ]
 
 [project.scripts]
@@ -44,6 +54,7 @@ target-version = ["py312"]
 [tool.isort]
 profile = "black"
 line_length = 100
+skip_glob = ["features/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "scripts"]
@@ -52,7 +63,15 @@ testpaths = ["tests", "scripts"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 stubPath = "typings"
-include = ["app", "tests", "scripts/check_no_market_dumps.py", "data/market/fetch_massive_fx.py"]
+include = [
+    "app",
+    "tests",
+    "scripts/check_no_market_dumps.py",
+    "scripts/load_data.py",
+    "scripts/load_breaks.py",
+    "scripts/verify_planted.py",
+    "data/market/fetch_massive_fx.py",
+]
 
 [[tool.basedpyright.executionEnvironments]]
 root = "data/market"
