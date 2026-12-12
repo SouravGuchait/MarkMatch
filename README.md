@@ -28,7 +28,7 @@ uv sync --dev
 uv run pre-commit install
 ```
 
-4. Put secrets in `~/.config/env_vars/mark_match/.env`. Copy `.env.example` there and replace the placeholders with your own values. Do not create a `.env` file inside this directory. If something else is already using host port 15672, set `RABBITMQ_MANAGEMENT_PORT=15673` in that external file.
+4. Put secrets in `your_desired_path/.env`. Copy `.env.example` there and replace the placeholders with your own values. Do not create a `.env` file inside this directory. If something else is already using host port 15672, set `RABBITMQ_MANAGEMENT_PORT=15673` in that external file.
 
 5. Build the images, then start the stack. `mm_build` is what prints the Dockerfile steps (`apt-get install default-mysql-client`, copy `app` and `alembic`, `uv sync --frozen --no-dev`). `mm_up` starts MySQL, Redis, RabbitMQ, runs migrations, and starts the API.
 
@@ -41,8 +41,8 @@ mm_up
 Without sourcing the helper, the same two steps are:
 
 ```bash
-docker compose --env-file ~/.config/env_vars/mark_match/.env build
-docker compose --env-file ~/.config/env_vars/mark_match/.env up -d --wait
+docker compose --env-file your_desired_path/.env build
+docker compose --env-file your_desired_path/.env up -d --wait
 ```
 
 6. Check that it is serving:
