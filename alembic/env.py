@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-import os
-
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
+from app.core.config import Settings
 
 config = context.config
 
 
 def _migrator_url() -> str:
-    url = os.environ.get("MIGRATOR_DATABASE_URL", "")
+    url = Settings().migrator_database_url
     if not url:
         raise RuntimeError("MIGRATOR_DATABASE_URL is required")
     return url

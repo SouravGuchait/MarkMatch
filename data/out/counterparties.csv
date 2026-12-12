@@ -1,2 +1,4 @@
 cpty_id,name,statement_fx_source,valuation_method
 CP-ALPHA,Alpha,ECB_1415,OIS_DISC
+CP-BETA,Beta,WMR_1600,OIS_DISC
+CP-GAMMA,Gamma,ECB_1415,OIS_DISC

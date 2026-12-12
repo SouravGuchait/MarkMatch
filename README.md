@@ -28,7 +28,7 @@ uv sync --dev
 uv run pre-commit install
 ```
 
-4. Put secrets outside the repo. Copy the names from `.env.example` into `your_desired_path/.env` and replace `change-me` with your own values. Do not create a `.env` file inside this directory. If something else is already using host port 15672, set `RABBITMQ_MANAGEMENT_PORT=15673` in that external file.
+4. Put secrets in `~/.config/env_vars/mark_match/.env`. Copy `.env.example` there and replace the placeholders with your own values. Do not create a `.env` file inside this directory. If something else is already using host port 15672, set `RABBITMQ_MANAGEMENT_PORT=15673` in that external file.
 
 5. Build the images, then start the stack. `mm_build` is what prints the Dockerfile steps (`apt-get install default-mysql-client`, copy `app` and `alembic`, `uv sync --frozen --no-dev`). `mm_up` starts MySQL, Redis, RabbitMQ, runs migrations, and starts the API.
 
@@ -68,3 +68,17 @@ uv run pre-commit run --all-files
 ```bash
 uv run python data/market/fetch_massive_fx.py --from 2026-02-27 --to 2026-03-06 --weekend-policy drop
 ```
+
+## Synthetic dataset
+
+Trades, counterparties, account references, statements, fixings, valuations, and breaks are synthetic. The default FX anchors are the committed synthetic fixture; `WMR_1600` and `ECB_1415` are simulated labels, not real fixing data. The generator combines `GENERATOR_SEED` with the fixture SHA-256, so the same seed and anchor file produce byte-identical CSV and truth files. Its 60 planted breaks across 600 trade/date comparisons are intentionally more frequent than a real portfolio so each investigation path can be demonstrated.
+
+Generate a local fixture-mode dataset offline:
+
+```bash
+uv run python data/generate.py --market-data-mode synthetic_fixture --seed 20260101
+```
+
+Each run is written to a new UTC timestamped directory under `data/out/runs/`; the existing fixture files remain available as a fallback. File contents remain deterministic for the same seed and anchors. Load the latest completed run with `uv run python scripts/load_data.py`, or select a specific run with `uv run python scripts/load_data.py --out data/out/runs/<timestamp>`.
+
+Massive is optional and local-only. The downloader saves its raw CSV and manifest under the gitignored `data/market/raw/` and `data/market/snapshots/` paths. The generator checks the CSV against its snapshot manifest and refuses to write Massive-derived output inside the repository. No Massive data is included in this repository.

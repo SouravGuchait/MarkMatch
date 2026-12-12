@@ -6,6 +6,7 @@ from decimal import Decimal
 import pytest
 
 from app.domain.detection import (
+    DetectedBreak,
     InternalLine,
     StatementLine,
     assign_break_ids,
@@ -58,6 +59,37 @@ def test_fixture_ids_are_stable() -> None:
     numbered = assign_break_ids(detect(internals, statements, _THRESHOLD))
     assert [break_id for break_id, _ in numbered] == ["BRK-0001", "BRK-0002", "BRK-0003"]
     assert [item.line_key for _, item in numbered] == ["STMT-ONLY", "TRD-0001", "TRD-0002"]
+
+
+def test_break_id_ties_sort_by_line_side() -> None:
+    both = DetectedBreak(
+        "CP-ALPHA",
+        "TRD-1",
+        "REF-1",
+        "REF-1",
+        _DAY,
+        "BOTH",
+        Decimal("1000"),
+        Decimal("0"),
+        Decimal("1000"),
+        1,
+    )
+    internal = DetectedBreak(
+        "CP-ALPHA",
+        "TRD-1",
+        "REF-1",
+        "REF-1",
+        _DAY,
+        "MISSING_CPTY",
+        Decimal("1000"),
+        None,
+        Decimal("1000"),
+        1,
+    )
+
+    numbered = assign_break_ids([internal, both])
+
+    assert [item.side for _, item in numbered] == ["BOTH", "MISSING_CPTY"]
 
 
 def test_duplicate_internal_line_fails() -> None:

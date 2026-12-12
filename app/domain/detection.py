@@ -1,10 +1,10 @@
 """Deterministic break detection. No framework or provider imports."""
 
-from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
 from app.domain.materiality import gate_required
+from app.schema.detection_models import DetectedBreak, InternalLine, StatementLine
 
 _KNOWN_CCY = frozenset({"EUR", "GBP", "JPY", "CHF", "USD"})
 _FLOOR = Decimal("500")
@@ -12,51 +12,12 @@ _RATE = Decimal("0.0025")
 _CENT = Decimal("0.0001")
 
 
-@dataclass(frozen=True)
-class InternalLine:
-    """One internal valuation joined to its trade."""
-
-    trade_id: str
-    cpty_id: str
-    cpty_ref: str
-    val_date: date
-    ccy: str
-    mtm_usd: Decimal
-
-
-@dataclass(frozen=True)
-class StatementLine:
-    """One counterparty statement line."""
-
-    cpty_id: str
-    cpty_ref: str
-    val_date: date
-    ccy: str
-    mtm_usd: Decimal
-
-
-@dataclass(frozen=True)
-class DetectedBreak:
-    """A detected line. break_id is assigned after sorting."""
-
-    cpty_id: str
-    trade_id: str
-    cpty_ref: str
-    line_key: str
-    val_date: date
-    side: str
-    internal_mtm_usd: Decimal | None
-    cpty_mtm_usd: Decimal | None
-    abs_diff_usd: Decimal
-    gate: int
-
-
 def parse_val_date(value: str) -> date:
     """Parse an ISO date. A bad value raises ValueError."""
     try:
         return date.fromisoformat(value)
-    except ValueError as exc:
-        raise ValueError(f"invalid date {value}") from exc
+    except ValueError as err:
+        raise ValueError(f"invalid date {value}") from err
 
 
 def detect(
@@ -75,7 +36,10 @@ def detect(
 
 def assign_break_ids(breaks: list[DetectedBreak]) -> list[tuple[str, DetectedBreak]]:
     """Number breaks BRK-0001 upward by date, counterparty, and line key."""
-    ordered = sorted(breaks, key=lambda item: (item.val_date, item.cpty_id, item.line_key))
+    ordered = sorted(
+        breaks,
+        key=lambda item: (item.val_date, item.cpty_id, item.line_key, item.side),
+    )
     return [(f"BRK-{index:04d}", item) for index, item in enumerate(ordered, start=1)]
 
 
@@ -85,7 +49,7 @@ def _validate_internals(rows: list[InternalLine]) -> None:
         _require_ccy(row.ccy)
         key = (row.cpty_id, row.cpty_ref, row.val_date)
         if key in seen:
-            raise ValueError(f"duplicate internal line {key}")
+            raise ValueError(f"duplicate statement line {key} in {rows}")
         seen.add(key)
 
 

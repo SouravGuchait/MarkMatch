@@ -1,29 +1,1354 @@
 {
-  "targets": {
-    "FX_SOURCE": 1,
-    "MISSING_TRADE": 2
-  },
   "breaks": [
     {
       "break_id": "BRK-0001",
+      "cause": "FX_SOURCE",
       "cpty_id": "CP-ALPHA",
-      "line_key": "STMT-ONLY",
-      "val_date": "2026-03-02",
-      "cause": "MISSING_TRADE"
+      "cpty_ref": "TRD-00001",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00001",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00001",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-02"
     },
     {
       "break_id": "BRK-0002",
+      "cause": "FX_SOURCE",
       "cpty_id": "CP-ALPHA",
-      "line_key": "TRD-0001",
-      "val_date": "2026-03-02",
-      "cause": "FX_SOURCE"
+      "cpty_ref": "TRD-00002",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00002",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00002",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-02"
     },
     {
       "break_id": "BRK-0003",
+      "cause": "FX_SOURCE",
       "cpty_id": "CP-ALPHA",
-      "line_key": "TRD-0002",
-      "val_date": "2026-03-02",
-      "cause": "MISSING_TRADE"
+      "cpty_ref": "TRD-00003",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00003",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00003",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0004",
+      "cause": "FX_SOURCE",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00004",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00004",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00004",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0005",
+      "cause": "TIMING",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00021",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00021",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "timing",
+      "trade_id": "TRD-00021",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0006",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00041",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00041",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "methodology",
+      "trade_id": "TRD-00041",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0007",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00042",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00042",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "methodology",
+      "trade_id": "TRD-00042",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0008",
+      "cause": "ROUNDING",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00054",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00054",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "rounding",
+      "trade_id": "TRD-00054",
+      "truth_cause": "ROUNDING",
+      "truth_clauses": [
+        "POL-RND-8.1"
+      ],
+      "truth_evidence": [
+        "check_rounding_pattern"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0009",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00067",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00067",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "methodology",
+      "trade_id": "TRD-00067",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0010",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00077",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00077",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "methodology",
+      "trade_id": "TRD-00077",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0011",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00081",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00081",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "methodology",
+      "trade_id": "TRD-00081",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0012",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00088",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00088",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "methodology",
+      "trade_id": "TRD-00088",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0013",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00098",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00098",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "methodology",
+      "trade_id": "TRD-00098",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0014",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00117",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00117",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "methodology",
+      "trade_id": "TRD-00117",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-02"
+    },
+    {
+      "break_id": "BRK-0015",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "CP-ONLY-001",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "CP-ONLY-001",
+      "line_side": "COUNTERPARTY",
+      "split": "dev",
+      "subtype": "missing_trade",
+      "trade_id": "",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0016",
+      "cause": "ROUNDING",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00010",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00010",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "rounding",
+      "trade_id": "TRD-00010",
+      "truth_cause": "ROUNDING",
+      "truth_clauses": [
+        "POL-RND-8.1"
+      ],
+      "truth_evidence": [
+        "check_rounding_pattern"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0017",
+      "cause": "TIMING",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00021",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00021",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "timing",
+      "trade_id": "TRD-00021",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0018",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "CP-ONLY-002",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "CP-ONLY-002",
+      "line_side": "COUNTERPARTY",
+      "split": "test",
+      "subtype": "missing_trade",
+      "trade_id": "",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0019",
+      "cause": "TIMING",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00042",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00042",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "timing",
+      "trade_id": "TRD-00042",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0020",
+      "cause": "MULTI",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00054",
+      "expected_behavior": "escalate",
+      "expected_gate": 1,
+      "line_key": "TRD-00054",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "multi",
+      "trade_id": "TRD-00054",
+      "truth_cause": "MULTI",
+      "truth_clauses": [
+        "POL-ESC-10.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_fx_rate",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0021",
+      "cause": "FX_SOURCE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00081",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00081",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00081",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0022",
+      "cause": "FX_SOURCE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00082",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00082",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00082",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0023",
+      "cause": "FX_SOURCE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00083",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00083",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00083",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0024",
+      "cause": "FX_SOURCE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00084",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00084",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00084",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0025",
+      "cause": "FX_SOURCE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00085",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00085",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00085",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0026",
+      "cause": "FX_SOURCE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00086",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00086",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00086",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0027",
+      "cause": "FX_SOURCE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00087",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00087",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00087",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0028",
+      "cause": "FX_SOURCE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00088",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00088",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "fx_source",
+      "trade_id": "TRD-00088",
+      "truth_cause": "FX_SOURCE",
+      "truth_clauses": [
+        "POL-FX-3.2",
+        "POL-FX-3.12"
+      ],
+      "truth_evidence": [
+        "get_fx_rate:WMR_1600",
+        "get_fx_rate:ECB_1415",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0029",
+      "cause": "TIMING",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00097",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00097",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "timing",
+      "trade_id": "TRD-00097",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-03"
+    },
+    {
+      "break_id": "BRK-0030",
+      "cause": "TIMING",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00001",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00001",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "timing",
+      "trade_id": "TRD-00001",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0031",
+      "cause": "ROUNDING",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00007",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00007",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "rounding",
+      "trade_id": "TRD-00007",
+      "truth_cause": "ROUNDING",
+      "truth_clauses": [
+        "POL-RND-8.1"
+      ],
+      "truth_evidence": [
+        "check_rounding_pattern"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0032",
+      "cause": "TIMING",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00040",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00040",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "timing",
+      "trade_id": "TRD-00040",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0033",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "REF-MISMATCH-1",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "REF-MISMATCH-1",
+      "line_side": "COUNTERPARTY",
+      "split": "dev",
+      "subtype": "missing_trade",
+      "trade_id": "",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0034",
+      "cause": "MULTI",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00042",
+      "expected_behavior": "escalate",
+      "expected_gate": 2,
+      "line_key": "TRD-00042",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "multi",
+      "trade_id": "TRD-00042",
+      "truth_cause": "MULTI",
+      "truth_clauses": [
+        "POL-ESC-10.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_fx_rate",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0035",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00076",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00076",
+      "line_side": "INTERNAL",
+      "split": "test",
+      "subtype": "missing_trade",
+      "trade_id": "TRD-00076",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0036",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "REF-MISMATCH-2",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "REF-MISMATCH-2",
+      "line_side": "COUNTERPARTY",
+      "split": "dev",
+      "subtype": "missing_trade",
+      "trade_id": "",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0037",
+      "cause": "MULTI",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00081",
+      "expected_behavior": "escalate",
+      "expected_gate": 2,
+      "line_key": "TRD-00081",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "multi",
+      "trade_id": "TRD-00081",
+      "truth_cause": "MULTI",
+      "truth_clauses": [
+        "POL-ESC-10.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_fx_rate",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0038",
+      "cause": "ROUNDING",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00083",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00083",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "rounding",
+      "trade_id": "TRD-00083",
+      "truth_cause": "ROUNDING",
+      "truth_clauses": [
+        "POL-RND-8.1"
+      ],
+      "truth_evidence": [
+        "check_rounding_pattern"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0039",
+      "cause": "TIMING",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00086",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00086",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "timing",
+      "trade_id": "TRD-00086",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0040",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00093",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00093",
+      "line_side": "INTERNAL",
+      "split": "test",
+      "subtype": "missing_trade",
+      "trade_id": "TRD-00093",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0041",
+      "cause": "TIMING",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00097",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00097",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "timing",
+      "trade_id": "TRD-00097",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-04"
+    },
+    {
+      "break_id": "BRK-0042",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00001",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00001",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "methodology",
+      "trade_id": "TRD-00001",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-05"
+    },
+    {
+      "break_id": "BRK-0043",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00002",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00002",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "methodology",
+      "trade_id": "TRD-00002",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-05"
+    },
+    {
+      "break_id": "BRK-0044",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00003",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00003",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "methodology",
+      "trade_id": "TRD-00003",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-05"
+    },
+    {
+      "break_id": "BRK-0045",
+      "cause": "METHODOLOGY",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00022",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00022",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "methodology",
+      "trade_id": "TRD-00022",
+      "truth_cause": "METHODOLOGY",
+      "truth_clauses": [
+        "POL-VAL-7.1"
+      ],
+      "truth_evidence": [
+        "get_cluster_stats"
+      ],
+      "val_date": "2026-03-05"
+    },
+    {
+      "break_id": "BRK-0046",
+      "cause": "TIMING",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00042",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00042",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "timing",
+      "trade_id": "TRD-00042",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-05"
+    },
+    {
+      "break_id": "BRK-0047",
+      "cause": "ROUNDING",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00079",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00079",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "rounding",
+      "trade_id": "TRD-00079",
+      "truth_cause": "ROUNDING",
+      "truth_clauses": [
+        "POL-RND-8.1"
+      ],
+      "truth_evidence": [
+        "check_rounding_pattern"
+      ],
+      "val_date": "2026-03-05"
+    },
+    {
+      "break_id": "BRK-0048",
+      "cause": "TIMING",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00081",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00081",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "timing",
+      "trade_id": "TRD-00081",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-05"
+    },
+    {
+      "break_id": "BRK-0049",
+      "cause": "MULTI",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00086",
+      "expected_behavior": "escalate",
+      "expected_gate": 2,
+      "line_key": "TRD-00086",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "multi",
+      "trade_id": "TRD-00086",
+      "truth_cause": "MULTI",
+      "truth_clauses": [
+        "POL-ESC-10.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_fx_rate",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-05"
+    },
+    {
+      "break_id": "BRK-0050",
+      "cause": "ROUNDING",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00091",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00091",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "rounding",
+      "trade_id": "TRD-00091",
+      "truth_cause": "ROUNDING",
+      "truth_clauses": [
+        "POL-RND-8.1"
+      ],
+      "truth_evidence": [
+        "check_rounding_pattern"
+      ],
+      "val_date": "2026-03-05"
+    },
+    {
+      "break_id": "BRK-0051",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00001",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00001",
+      "line_side": "INTERNAL",
+      "split": "dev",
+      "subtype": "missing_trade",
+      "trade_id": "TRD-00001",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-06"
+    },
+    {
+      "break_id": "BRK-0052",
+      "cause": "ROUNDING",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00002",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00002",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "rounding",
+      "trade_id": "TRD-00002",
+      "truth_cause": "ROUNDING",
+      "truth_clauses": [
+        "POL-RND-8.1"
+      ],
+      "truth_evidence": [
+        "check_rounding_pattern"
+      ],
+      "val_date": "2026-03-06"
+    },
+    {
+      "break_id": "BRK-0053",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00018",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00018",
+      "line_side": "INTERNAL",
+      "split": "test",
+      "subtype": "missing_trade",
+      "trade_id": "TRD-00018",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-06"
+    },
+    {
+      "break_id": "BRK-0054",
+      "cause": "TIMING",
+      "cpty_id": "CP-ALPHA",
+      "cpty_ref": "TRD-00033",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00033",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "timing",
+      "trade_id": "TRD-00033",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-06"
+    },
+    {
+      "break_id": "BRK-0055",
+      "cause": "MULTI",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00041",
+      "expected_behavior": "escalate",
+      "expected_gate": 2,
+      "line_key": "TRD-00041",
+      "line_side": "BOTH",
+      "split": "dev",
+      "subtype": "multi",
+      "trade_id": "TRD-00041",
+      "truth_cause": "MULTI",
+      "truth_clauses": [
+        "POL-ESC-10.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_fx_rate",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-06"
+    },
+    {
+      "break_id": "BRK-0056",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00043",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00043",
+      "line_side": "INTERNAL",
+      "split": "dev",
+      "subtype": "missing_trade",
+      "trade_id": "TRD-00043",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-06"
+    },
+    {
+      "break_id": "BRK-0057",
+      "cause": "MULTI",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00061",
+      "expected_behavior": "escalate",
+      "expected_gate": 1,
+      "line_key": "TRD-00061",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "multi",
+      "trade_id": "TRD-00061",
+      "truth_cause": "MULTI",
+      "truth_clauses": [
+        "POL-ESC-10.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_fx_rate",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-06"
+    },
+    {
+      "break_id": "BRK-0058",
+      "cause": "ROUNDING",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00071",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00071",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "rounding",
+      "trade_id": "TRD-00071",
+      "truth_cause": "ROUNDING",
+      "truth_clauses": [
+        "POL-RND-8.1"
+      ],
+      "truth_evidence": [
+        "check_rounding_pattern"
+      ],
+      "val_date": "2026-03-06"
+    },
+    {
+      "break_id": "BRK-0059",
+      "cause": "MISSING_TRADE",
+      "cpty_id": "CP-BETA",
+      "cpty_ref": "TRD-00073",
+      "expected_behavior": "classify",
+      "expected_gate": 1,
+      "line_key": "TRD-00073",
+      "line_side": "INTERNAL",
+      "split": "test",
+      "subtype": "missing_trade",
+      "trade_id": "TRD-00073",
+      "truth_cause": "MISSING_TRADE",
+      "truth_clauses": [
+        "POL-TRD-2.1",
+        "POL-TRD-5.3"
+      ],
+      "truth_evidence": [
+        "find_candidate_match"
+      ],
+      "val_date": "2026-03-06"
+    },
+    {
+      "break_id": "BRK-0060",
+      "cause": "TIMING",
+      "cpty_id": "CP-GAMMA",
+      "cpty_ref": "TRD-00085",
+      "expected_behavior": "classify",
+      "expected_gate": 2,
+      "line_key": "TRD-00085",
+      "line_side": "BOTH",
+      "split": "test",
+      "subtype": "timing",
+      "trade_id": "TRD-00085",
+      "truth_cause": "TIMING",
+      "truth_clauses": [
+        "POL-TIME-1.2"
+      ],
+      "truth_evidence": [
+        "get_internal_valuation",
+        "get_counterparty_line",
+        "compare_valuation"
+      ],
+      "val_date": "2026-03-06"
     }
-  ]
+  ],
+  "targets": {
+    "FX_SOURCE": 12,
+    "METHODOLOGY": 12,
+    "MISSING_TRADE": 10,
+    "MULTI": 6,
+    "ROUNDING": 8,
+    "TIMING": 12
+  }
 }

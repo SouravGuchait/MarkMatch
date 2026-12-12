@@ -1,11 +1,11 @@
-"""Load the committed CSV fixture as loader_rw."""
+"""Load a generated dataset or the committed CSV fixture as loader_rw."""
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
-import os
 import sys
 from dataclasses import dataclass
 from decimal import Decimal
@@ -15,7 +15,10 @@ from typing import Protocol
 import pymysql
 from pymysql.err import IntegrityError
 
+from app.core.config import Settings
+
 OUT_DIR = Path(__file__).resolve().parents[1] / "data" / "out"
+RUNS_DIR = OUT_DIR / "runs"
 _DELETE_ORDER = (
     "breaks",
     "fx_rates",
@@ -60,6 +63,7 @@ class Manifest:
     market_data_mode: str
     market_snapshot_id: str
     content_sha256: str
+    manifest_sha256: str
     start_date: str
     end_date: str
     files: tuple[ManifestFile, ...]
@@ -98,6 +102,7 @@ def load_manifest(out_dir: Path) -> Manifest:
         market_data_mode=str(raw["market_data_mode"]),
         market_snapshot_id=str(raw["market_snapshot_id"]),
         content_sha256=str(raw["content_sha256"]),
+        manifest_sha256=file_sha256(out_dir / "dataset_manifest.json"),
         start_date=str(raw["start_date"]),
         end_date=str(raw["end_date"]),
         files=files,
@@ -145,7 +150,7 @@ def delete_loaded(cursor: CursorProtocol) -> None:
 
 
 def run(url: str, out_dir: Path = OUT_DIR) -> int:
-    """Load the fixture. Return 0 on success or when the same dataset is already loaded."""
+    """Load a dataset directory; return 0 if it loads or is already present."""
     manifest = load_manifest(out_dir)
     verify_manifest_files(out_dir, manifest)
     connection = connect_mysql(url, autocommit=False)
@@ -159,6 +164,21 @@ def run(url: str, out_dir: Path = OUT_DIR) -> int:
     finally:
         connection.close()
     return 0
+
+
+def resolve_output_dir(out_dir: Path | None = None) -> Path:
+    """Use an explicit dataset directory, newest completed run, or legacy fixture."""
+    if out_dir is not None:
+        return out_dir
+    if RUNS_DIR.is_dir():
+        runs = [
+            path
+            for path in RUNS_DIR.iterdir()
+            if path.is_dir() and (path / "dataset_manifest.json").is_file()
+        ]
+        if runs:
+            return max(runs, key=lambda path: path.name)
+    return OUT_DIR
 
 
 def _load(connection: pymysql.Connection, out_dir: Path, manifest: Manifest) -> None:
@@ -201,7 +221,7 @@ def _insert_snapshot(cursor: pymysql.cursors.Cursor, manifest: Manifest) -> None
             manifest.market_snapshot_id,
             manifest.start_date,
             manifest.end_date,
-            manifest.content_sha256,
+            manifest.market_snapshot_id,
         ),
     )
 
@@ -219,7 +239,7 @@ def _insert_dataset(cursor: pymysql.cursors.Cursor, manifest: Manifest) -> None:
             manifest.generator_seed,
             manifest.market_data_mode,
             manifest.market_snapshot_id,
-            manifest.content_sha256,
+            manifest.manifest_sha256,
         ),
     )
 
@@ -374,13 +394,16 @@ _ORPHAN_QUERIES = (
 
 
 def main() -> int:
-    """Load using LOADER_DATABASE_URL from the process environment."""
-    url = os.environ.get("LOADER_DATABASE_URL", "")
+    """Load using LOADER_DATABASE_URL from the external settings file."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, help="specific timestamped dataset run directory")
+    args = parser.parse_args()
+    url = Settings().loader_database_url
     if not url:
         print("LOADER_DATABASE_URL is required", file=sys.stderr)
         return 2
     try:
-        run(url)
+        run(url, resolve_output_dir(args.out))
     except (ChecksumMismatch, ReferencedBreaks) as exc:
         print(str(exc), file=sys.stderr)
         return 1
