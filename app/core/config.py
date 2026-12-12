@@ -18,7 +18,9 @@ class Settings(BaseSettings):
     )
 
     database_url: str = ""
+    async_database_url: str = ""
     redis_url: str = ""
+    cors_origins: str = ""
     amqp_url: str = ""
     jwt_secret: str = ""
     llm_api_key: str = ""

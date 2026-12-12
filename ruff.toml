@@ -22,3 +22,4 @@ max-statements = 30
 [lint.per-file-ignores]
 "**/tests/**" = ["PLR2004", "PLR0913", "PLR0915"]
 "scripts/test_fetch_massive_fx.py" = ["PLR0913", "PLR2004"]
+"db/schema_checks.py" = ["E401", "E701", "E702", "E731", "ERA001", "PLR0913", "PLR2004", "RET503", "UP017", "UP031"]

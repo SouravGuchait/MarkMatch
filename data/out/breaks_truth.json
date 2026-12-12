@@ -1,0 +1,29 @@
+{
+  "targets": {
+    "FX_SOURCE": 1,
+    "MISSING_TRADE": 2
+  },
+  "breaks": [
+    {
+      "break_id": "BRK-0001",
+      "cpty_id": "CP-ALPHA",
+      "line_key": "STMT-ONLY",
+      "val_date": "2026-03-02",
+      "cause": "MISSING_TRADE"
+    },
+    {
+      "break_id": "BRK-0002",
+      "cpty_id": "CP-ALPHA",
+      "line_key": "TRD-0001",
+      "val_date": "2026-03-02",
+      "cause": "FX_SOURCE"
+    },
+    {
+      "break_id": "BRK-0003",
+      "cpty_id": "CP-ALPHA",
+      "line_key": "TRD-0002",
+      "val_date": "2026-03-02",
+      "cause": "MISSING_TRADE"
+    }
+  ]
+}

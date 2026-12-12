@@ -5,9 +5,9 @@ import logging
 from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
+from starlette.requests import Request
 
-from app.api.main import create_app
+from app.api.main import unhandled_exception
 from app.core.logging import configure_logging, investigation_id_var, redact_text, request_id_var
 from app.workers.celery_app import celery_app, log_task_failure
 
@@ -67,16 +67,26 @@ def test_configure_logging_replaces_handler() -> None:
     assert names.count(_HANDLER) == 1
 
 
-def test_unhandled_exception_hides_secret(capsys: pytest.CaptureFixture[str]) -> None:
-    application = create_app()
-
-    @application.get("/boom")
-    def boom() -> None:
+@pytest.mark.anyio
+async def test_unhandled_exception_hides_secret(capsys: pytest.CaptureFixture[str]) -> None:
+    request = Request(
+        {
+            "type": "http",
+            "method": "GET",
+            "scheme": "http",
+            "path": "/boom",
+            "query_string": b"",
+            "headers": [],
+            "server": ("test", 80),
+            "client": ("test", 80),
+        }
+    )
+    try:
         raise RuntimeError("password=sekret")
-
-    response = TestClient(application, raise_server_exceptions=False).get("/boom")
+    except RuntimeError as exc:
+        response = await unhandled_exception(request, exc)
     assert response.status_code == 500
-    assert "sekret" not in response.text
+    assert response.body == b'{"detail":"Internal server error"}'
     assert "sekret" not in capsys.readouterr().err
 
 

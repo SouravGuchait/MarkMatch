@@ -1,0 +1,3 @@
+trade_id,cpty_id,instrument,ccy,notional_local,maturity_date,direction,booking_ref,cpty_ref
+TRD-0001,CP-ALPHA,FX_FWD,EUR,1000000.0000,2026-09-01,BUY,BK-0001,TRD-0001
+TRD-0002,CP-ALPHA,FX_FWD,EUR,1000000.0000,2026-09-01,BUY,BK-0002,TRD-0002
