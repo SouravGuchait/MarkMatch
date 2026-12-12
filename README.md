@@ -60,7 +60,7 @@ Stop the stack with `mm_down`. `mm_down -v` also deletes the MySQL volume, so th
 
 Python code lives in the top-level `app` package. The `markmatch` command calls `app.cli:main`. The Massive FX downloader reads `MASSIVE_API_KEY` from the external env file when the variable is not already exported.
 
-The pre-commit hooks run Ruff, Black, isort, basedpyright, a secret scanner, and a check that market downloads are not staged. To run them manually across the repository:
+The pre-commit hooks run Ruff, Black, isort, BasedPyright, a secret scanner, and a check that market downloads are not staged. To run them manually across the repository:
 
 ```bash
 uv run pre-commit run --all-files

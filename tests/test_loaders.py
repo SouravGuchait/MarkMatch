@@ -73,6 +73,7 @@ def test_truth_keys_match_the_detector() -> None:
 class _BreakCursor:
     """Raises the foreign-key error MySQL uses when an investigation still points at a break."""
 
-    def execute(self, query: str, args: Sequence[object] = ()) -> object:
+    def execute(self, query: str, args: Sequence[object] = ()) -> int:
         if query.startswith("DELETE FROM breaks"):
             raise IntegrityError(1451, "Cannot delete or update a parent row")
+        return 0

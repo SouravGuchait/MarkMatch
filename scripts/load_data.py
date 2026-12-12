@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 import sys
-from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -31,19 +30,16 @@ _DELETE_ORDER = (
 _REFERENCED = 1451
 
 
+class CursorProtocol(Protocol):
+    def execute(self, query: str) -> int: ...
+
+
 class ChecksumMismatch(Exception):
     """A fixture file does not match the manifest."""
 
 
 class ReferencedBreaks(Exception):
     """Existing investigations still point at breaks, so the dataset cannot change."""
-
-
-class SqlCursor(Protocol):
-    """The execute call used while deleting loaded rows."""
-
-    def execute(self, query: str, args: Sequence[object] = ()) -> object:
-        """Run one statement."""
 
 
 @dataclass(frozen=True)
@@ -137,7 +133,7 @@ def reload_decision(existing_id: str, new_id: str) -> str:
     return "replace"
 
 
-def delete_loaded(cursor: SqlCursor) -> None:
+def delete_loaded(cursor: CursorProtocol) -> None:
     """Delete fixture tables. A break referenced by an investigation raises."""
     for table in _DELETE_ORDER:
         try:

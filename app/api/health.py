@@ -8,6 +8,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
+import httpx
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -129,14 +130,20 @@ async def check_pinecone(api_key: str, index_name: str) -> str:
     if not api_key or not index_name:
         return "skipped"
     try:
-        await asyncio.wait_for(
-            asyncio.to_thread(_describe_index, api_key, index_name),
-            timeout=2,
-        )
+        await _check_pinecone_index(api_key, index_name)
     except Exception as exc:
         _log_failure("pinecone", exc)
         return "unreachable"
     return "ok"
+
+
+async def _check_pinecone_index(api_key: str, index_name: str) -> None:
+    async with httpx.AsyncClient(timeout=2) as client:
+        response = await client.get(
+            f"https://api.pinecone.io/indexes/{index_name}",
+            headers={"Api-Key": api_key, "X-Pinecone-API-Version": "2025-10"},
+        )
+        response.raise_for_status()
 
 
 def _ready_status(mysql: str, redis_status: str, broker: str) -> str:
@@ -178,14 +185,6 @@ def _connect_broker(url: str) -> None:
     connection = Connection(url)
     connection.ensure_connection(max_retries=0, timeout=2, interval_start=0, interval_step=0)
     connection.release()
-
-
-def _describe_index(api_key: str, index_name: str) -> None:
-    from pinecone import Pinecone
-
-    client = Pinecone(api_key=api_key)
-    index = client.Index(index_name)
-    index.describe_index_stats()
 
 
 def _log_failure(component: str, exc: Exception) -> None:

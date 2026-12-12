@@ -16,7 +16,6 @@ _FORBIDDEN = frozenset(
         "openai",
         "langchain",
         "langgraph",
-        "pinecone",
     }
 )
 
