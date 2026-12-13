@@ -8,10 +8,16 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, ConfigDict
+
+from app.core.policy_parameters import load_policy_parameters
+from app.schema.policy_parameters import PolicyParameters
+
+load_params = load_policy_parameters
 
 CLAUSE_HDR = re.compile(r"^## (POL-[A-Z]+-\d+\.\d+)[ \t]*$", re.MULTILINE)
 PLACEHOLDER = re.compile(r"\{\{\s*([a-z0-9_]+)\s*\}\}")
@@ -26,19 +32,6 @@ INJECTION = re.compile(
 MIN_WORDS = 10
 MAX_WORDS = 80
 CLAUSE_ID_TOKEN = r"pol-[a-z]+-\d+(?:\.\d+)?"
-
-
-class PolicyParameters(BaseModel):
-    """Validated rendering values shared by policy source files."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    tolerance_abs_usd: int
-    tolerance_pct: float
-    gate2_threshold_usd: int
-    rounding_unit_usd: int
-    confidence_floor: float
-    max_reject_retries: int
 
 
 class PolicyMetadata(BaseModel):
@@ -69,24 +62,20 @@ class Doc:
     clauses: tuple[Clause, ...]
 
 
-def load_params(path: Path) -> PolicyParameters:
-    """Load and validate policy parameters from YAML."""
-    raw: object = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return PolicyParameters.model_validate(raw)
-
-
-def fmt_param(value: int | float) -> str:
-    """Format integer thresholds with separators and floats compactly."""
+def fmt_param(value: Decimal | int) -> str:
+    """Format validated policy parameters for readable policy text."""
     if isinstance(value, bool):
         raise ValueError("boolean parameters are not renderable")
     if isinstance(value, int):
         return f"{value:,}"
-    return f"{value:g}"
+    if value == value.to_integral_value():
+        return f"{value:,.0f}"
+    return format(value.normalize(), "f")
 
 
 def render(text: str, params: PolicyParameters) -> str:
     """Replace known parameter placeholders and fail on unknown names."""
-    values: Mapping[str, int | float] = {
+    values: Mapping[str, Decimal | int] = {
         "tolerance_abs_usd": params.tolerance_abs_usd,
         "tolerance_pct": params.tolerance_pct,
         "gate2_threshold_usd": params.gate2_threshold_usd,

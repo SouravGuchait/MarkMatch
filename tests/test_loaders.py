@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from pymysql.err import IntegrityError
 
+from app.core.policy_parameters import POLICY_PARAMETERS_PATH, load_policy_parameters
 from app.domain.detection import InternalLine
 from data.generate import detect_generated_breaks
 from scripts import load_data
@@ -21,7 +22,7 @@ from scripts.load_data import (
     reload_decision,
     verify_manifest_files,
 )
-from scripts.verify_planted import compare_keys, read_truth
+from scripts.verify_planted import compare_keys, read_truth, resolve_truth_path
 
 
 def test_committed_fixture_matches_its_manifest() -> None:
@@ -65,6 +66,38 @@ def test_loader_prefers_explicit_dataset_directory(
     assert load_data.resolve_output_dir(selected) == selected
 
 
+def test_verifier_uses_same_latest_run_as_loader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runs_dir = tmp_path / "runs"
+    latest = runs_dir / "20261212T120000.000002Z"
+    latest.mkdir(parents=True)
+    (latest / "dataset_manifest.json").write_text(
+        json.dumps({"dataset_id": "DS-1"}), encoding="utf-8"
+    )
+    monkeypatch.setattr(load_data, "RUNS_DIR", runs_dir)
+    monkeypatch.setattr(load_data, "OUT_DIR", tmp_path / "legacy")
+    monkeypatch.setattr("scripts.verify_planted.OUT_DIR", tmp_path)
+    monkeypatch.setattr("scripts.verify_planted.MASSIVE_RUNS", tmp_path / "massive")
+
+    assert resolve_truth_path("DS-1") == latest / "breaks_truth.json"
+
+
+def test_verifier_finds_massive_run_for_loaded_dataset(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    massive_runs = tmp_path / "generated-runs"
+    run_dir = massive_runs / "20261213T183247.166783Z"
+    run_dir.mkdir(parents=True)
+    (run_dir / "dataset_manifest.json").write_text(
+        json.dumps({"dataset_id": "DS-MASSIVE"}), encoding="utf-8"
+    )
+    monkeypatch.setattr("scripts.verify_planted.OUT_DIR", tmp_path / "fixture")
+    monkeypatch.setattr("scripts.verify_planted.MASSIVE_RUNS", massive_runs)
+
+    assert resolve_truth_path("DS-MASSIVE") == run_dir / "breaks_truth.json"
+
+
 def test_checksum_mismatch_refuses(tmp_path: Path) -> None:
     out_dir = Path("data/out")
     manifest_path = out_dir / "dataset_manifest.json"
@@ -93,7 +126,8 @@ def test_truth_keys_match_the_detector() -> None:
     trades = _read_rows(Path("data/out/trades.csv"))
     valuations = _read_rows(Path("data/out/valuations_internal.csv"))
     statements = _read_rows(Path("data/out/statements_cpty.csv"))
-    numbered = detect_generated_breaks(trades, valuations, statements)
+    parameters = load_policy_parameters(POLICY_PARAMETERS_PATH)
+    numbered = detect_generated_breaks(trades, valuations, statements, parameters)
     detected = {
         (break_id, item.cpty_id, item.line_key, item.val_date.isoformat())
         for break_id, item in numbered

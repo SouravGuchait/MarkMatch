@@ -67,6 +67,8 @@ uv run pre-commit run --all-files
 ```
 
 Policy documents are authored under `data/policies/src/` and rendered into `data/policies/`, which is the directory ingestion reads. After changing policy text or `config/policy_parameters.yaml`, run `uv run python scripts/render_policies.py` and verify the committed output with `uv run python scripts/render_policies.py --check`.
+
+Break detection and Gate 2 use the validated Decimal thresholds in `config/policy_parameters.yaml`. Verify detector behavior and policy threshold consistency with `uv run pytest tests/test_detection.py tests/test_loaders.py tests/test_policies.py`.
 ```bash
 uv run python data/market/fetch_massive_fx.py --from 2026-02-27 --to 2026-03-06 --weekend-policy drop
 ```

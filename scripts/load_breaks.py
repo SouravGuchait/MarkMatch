@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import date
 from decimal import Decimal
@@ -10,6 +11,7 @@ import pymysql
 from pymysql.err import IntegrityError
 
 from app.core.config import Settings
+from app.core.policy_parameters import POLICY_PARAMETERS_PATH, load_policy_parameters
 from app.domain.detection import (
     DetectedBreak,
     InternalLine,
@@ -20,7 +22,6 @@ from app.domain.detection import (
 )
 from scripts.load_data import ReferencedBreaks, connect_mysql
 
-_THRESHOLD = Decimal("25000")
 _REFERENCED = 1451
 
 
@@ -49,7 +50,8 @@ def _replace_breaks(connection: pymysql.Connection) -> None:
     statements = _statements(cursor)
     comparison_dates = {item.val_date for item in statements}
     internals = _internals(cursor, comparison_dates)
-    numbered = assign_break_ids(detect(internals, statements, _THRESHOLD))
+    parameters = load_policy_parameters(POLICY_PARAMETERS_PATH)
+    numbered = assign_break_ids(detect(internals, statements, parameters))
     _delete_breaks(cursor, dataset_id)
     for break_id, item in numbered:
         _insert_break(cursor, break_id, item, dataset_id)
@@ -130,7 +132,7 @@ def _insert_break(
             internal_mtm_usd, cpty_mtm_usd, abs_diff_usd, pct_diff, candidate_flags,
             gate_required, dataset_id, detected_at
         ) VALUES (
-            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, JSON_ARRAY(), %s, %s, UTC_TIMESTAMP(6)
+            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, UTC_TIMESTAMP(6)
         )
         """,
         (
@@ -145,6 +147,7 @@ def _insert_break(
             item.cpty_mtm_usd,
             item.abs_diff_usd,
             _pct(item),
+            json.dumps(item.candidate_flags),
             item.gate,
             dataset_id,
         ),

@@ -3,6 +3,8 @@ from datetime import date
 from decimal import Decimal
 from typing import TypedDict
 
+from app.schema.policy_parameters import PolicyParameters
+
 
 class TruthEntry(TypedDict):
     """One labelled detected break."""
@@ -48,5 +50,6 @@ class PlantContext:
     statements: list[dict[str, str]]
     rates: list[dict[str, str]]
     internal: dict[tuple[str, str], Decimal]
+    parameters: PolicyParameters
     causes: dict[tuple[str, str, str], str] = field(default_factory=dict)
     occupied: set[tuple[str, str, str]] = field(default_factory=set)

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from typing import Literal
 
 
 @dataclass(frozen=True)
@@ -35,8 +36,9 @@ class DetectedBreak:
     cpty_ref: str
     line_key: str
     val_date: date
-    side: str
+    side: Literal["BOTH", "MISSING_CPTY", "MISSING_INTERNAL"]
     internal_mtm_usd: Decimal | None
     cpty_mtm_usd: Decimal | None
     abs_diff_usd: Decimal
     gate: int
+    candidate_flags: tuple[str, ...] = ()
