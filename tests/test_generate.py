@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from app.core.policy_parameters import POLICY_PARAMETERS_PATH, load_policy_parameters
 from data.generate import (
     ALL_DATES,
     BREAK_DATES,
@@ -86,7 +87,8 @@ def test_both_market_modes_match_planted_breaks(mode: str, tmp_path: Path) -> No
     trades = _read_rows(output / "trades.csv")
     valuations = _read_rows(output / "valuations_internal.csv")
     statements = _read_rows(output / "statements_cpty.csv")
-    detected = detect_generated_breaks(trades, valuations, statements)
+    parameters = load_policy_parameters(POLICY_PARAMETERS_PATH)
+    detected = detect_generated_breaks(trades, valuations, statements, parameters)
 
     assert dict(target_counts) == CAUSE_TARGETS
     assert [row["break_id"] for row in truth["breaks"]] == [item[0] for item in detected]

@@ -56,7 +56,7 @@ def test_local_stack_uses_external_secret_file_and_private_mysql() -> None:
     mysql_service = compose.split("  mysql:", maxsplit=1)[1].split("  redis:", maxsplit=1)[0]
 
     assert "image: mysql:8.4" in mysql_service
-    assert "ports:" not in mysql_service
+    assert '"127.0.0.1:3308:3306"' in mysql_service
     assert "$HOME/.config/env_vars/mark_match/.env" in compose_helper
     assert 'docker compose --env-file "$env_file"' in compose_helper
     assert not (ROOT / ".env").exists()

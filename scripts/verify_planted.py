@@ -9,9 +9,23 @@ from pathlib import Path
 import pymysql
 
 from app.core.config import Settings
+from data.generate import MASSIVE_RUNS
 from scripts.load_data import OUT_DIR, connect_mysql
 
-TRUTH_PATH = OUT_DIR / "breaks_truth.json"
+
+def resolve_truth_path(dataset_id: str, truth_path: Path | None = None) -> Path:
+    """Find truth for the active dataset, or use the caller's explicit file."""
+    if truth_path is not None:
+        return truth_path
+    manifests = sorted(
+        (*OUT_DIR.glob("**/dataset_manifest.json"), *MASSIVE_RUNS.glob("**/dataset_manifest.json")),
+        key=lambda path: path.parent.name,
+    )
+    for manifest_path in reversed(manifests):
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("dataset_id") == dataset_id:
+            return manifest_path.parent / "breaks_truth.json"
+    raise FileNotFoundError(f"no generated truth file found for dataset {dataset_id}")
 
 
 def compare_keys(
@@ -58,12 +72,17 @@ def read_detected(cursor: pymysql.cursors.Cursor) -> set[tuple[str, str, str, st
     return found
 
 
-def run(url: str, truth_path: Path = TRUTH_PATH) -> int:
+def run(url: str, truth_path: Path | None = None) -> int:
     """Exit 0 when the loaded breaks match the truth file."""
-    planted, counts, targets = read_truth(truth_path)
     connection = connect_mysql(url, autocommit=True)
     try:
-        detected = read_detected(connection.cursor())
+        cursor = connection.cursor()
+        cursor.execute("SELECT dataset_id FROM dataset_meta LIMIT 1")
+        row = cursor.fetchone()
+        if row is None:
+            raise ValueError("dataset_meta is empty")
+        planted, counts, targets = read_truth(resolve_truth_path(str(row[0]), truth_path))
+        detected = read_detected(cursor)
     finally:
         connection.close()
     errors = compare_keys(detected, planted, counts, targets)

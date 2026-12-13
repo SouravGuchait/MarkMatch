@@ -1,6 +1,5 @@
 """Application settings. Secrets are read from outside the repository."""
 
-from decimal import Decimal
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,7 +34,6 @@ class Settings(BaseSettings):
     llm_rl_refill_per_sec: int = 2
     inv_token_budget: int = 40000
     mcp_url: str = "http://127.0.0.1:8001"
-    senior_gate_usd: Decimal = Decimal("25000")
     pinecone_api_key: str = ""
     pinecone_index: str = ""
     pinecone_cloud: str = ""

@@ -12,9 +12,11 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from app.core.config import Settings
+from app.core.policy_parameters import POLICY_PARAMETERS_PATH, load_policy_parameters
 from app.domain.detection import assign_break_ids, detect
 from app.schema.detection_models import DetectedBreak, InternalLine, StatementLine
 from app.schema.market_data import SnapshotManifest
+from app.schema.policy_parameters import PolicyParameters
 from app.schema.synthetic_data_model import Anchor, PlantContext, TruthEntry, TruthFile
 from data.parser.csvWriter import (
     create_run_directory,
@@ -53,9 +55,6 @@ CURRENCY_BY_COUNTERPARTY = {
     "CP-ALPHA": ("EUR",) * 4 + ("GBP",) * 8 + ("USD",) * 28,
     "CP-GAMMA": ("CHF",) * 8 + ("GBP",) * 4 + ("JPY",) * 4 + ("USD",) * 24,
 }
-GATE2 = Decimal("25000")
-TOLERANCE_FLOOR = Decimal("500")
-TOLERANCE_RATE = Decimal("0.0025")
 CENT = Decimal("0.0001")
 BREAK_DATES = tuple(date(2026, 3, day) for day in range(2, 7))
 LOOKBACK_DATE = date(2026, 2, 27)
@@ -165,14 +164,15 @@ def generate(
         if snapshot_manifest is None:
             raise ValueError("massive_fx requires the matching snapshot manifest")
         _verify_snapshot_manifest(anchor_path, snapshot_manifest)
+    parameters = load_policy_parameters(POLICY_PARAMETERS_PATH)
     anchors = load_anchors(anchor_path)
     snapshot_id = hashlib.sha256(anchor_path.read_bytes()).hexdigest()
     rng = random.Random(seed)
     counterparties = _counterparties()
     trades = _trades(rng)
     rates = _fixing_rates(anchors, rng, snapshot_id)
-    valuations, statements, truth_causes = _records(trades, rates, rng)
-    breaks = detect_generated_breaks(trades, valuations, statements)
+    valuations, statements, truth_causes = _records(trades, rates, rng, parameters)
+    breaks = detect_generated_breaks(trades, valuations, statements, parameters)
     truth = _truth(breaks, truth_causes)
     _assert_dataset(trades, valuations, statements, rates, truth)
     rows = {
@@ -385,7 +385,10 @@ def _fixing_pair(anchor: Decimal, ccy: str, rng: random.Random) -> tuple[Decimal
 
 
 def _records(
-    trades: list[dict[str, str]], rates: list[dict[str, str]], rng: random.Random
+    trades: list[dict[str, str]],
+    rates: list[dict[str, str]],
+    rng: random.Random,
+    parameters: PolicyParameters,
 ) -> tuple[list[dict[str, str]], list[dict[str, str]], dict[tuple[str, str, str], str]]:
     rate_map = {
         (row["source"], row["ccy"], row["rate_date"]): Decimal(row["rate_to_usd"]) for row in rates
@@ -443,7 +446,7 @@ def _records(
                     "account_ref": f"ACC-{trade['trade_id'][-4:]}-9921-{trade['trade_id'][-4:]}",
                 }
             )
-    truth_causes = _plant_breaks(trades, valuations, statements, rates)
+    truth_causes = _plant_breaks(trades, valuations, statements, rates, parameters)
     return valuations, statements, truth_causes
 
 
@@ -468,9 +471,10 @@ def _plant_breaks(
     valuations: list[dict[str, str]],
     statements: list[dict[str, str]],
     rates: list[dict[str, str]],
+    parameters: PolicyParameters,
 ) -> dict[tuple[str, str, str], str]:
     internal = {(row["trade_id"], row["val_date"]): Decimal(row["mtm_usd"]) for row in valuations}
-    context = PlantContext(trades, statements, rates, internal)
+    context = PlantContext(trades, statements, rates, internal, parameters)
     _plant_fx_source(context)
     _plant_missing(context)
     _plant_timing(context, CAUSE_TARGETS["TIMING"], "TIMING", high_count=10)
@@ -519,11 +523,19 @@ def _plant_timing(
         current = context.internal[(row["cpty_ref"], row["val_date"])]
         planted_value = old * Decimal("1.015") if method else old
         diff = abs(planted_value - current)
-        if diff >= _planting_margin(current):
+        if diff >= _planting_margin(current, context.parameters):
             candidates.append((diff, row, planted_value))
     candidates.sort(key=lambda item: (-item[0], item[1]["val_date"], item[1]["cpty_ref"]))
-    high = [candidate for candidate in candidates if candidate[0] >= GATE2]
-    low = [candidate for candidate in candidates if candidate[0] < GATE2]
+    high = [
+        candidate
+        for candidate in candidates
+        if candidate[0] >= context.parameters.gate2_threshold_usd
+    ]
+    low = [
+        candidate
+        for candidate in candidates
+        if candidate[0] < context.parameters.gate2_threshold_usd
+    ]
     if len(high) < high_count or len(low) < target - high_count:
         raise AssertionError(f"not enough material timing candidates for {cause}")
     selected = high[:high_count] + low[: target - high_count]
@@ -577,14 +589,17 @@ def _methodology_rows(
 def _plant_rounding(context: PlantContext) -> None:
     trade_map = {row["trade_id"]: row for row in context.trades}
     candidates: list[tuple[Decimal, dict[str, str], Decimal]] = []
-    quantum = Decimal("10000")
+    quantum = context.parameters.rounding_unit_usd
     for row in context.statements:
         if _row_key(row) in context.occupied:
             continue
         value = context.internal[(row["cpty_ref"], row["val_date"])]
         rounded = (value / quantum).quantize(Decimal(1), rounding=ROUND_HALF_UP) * quantum
         residual = abs(rounded - value)
-        if residual >= _planting_margin(value) and trade_map[row["cpty_ref"]]["ccy"] != "USD":
+        if (
+            residual >= _planting_margin(value, context.parameters)
+            and trade_map[row["cpty_ref"]]["ccy"] != "USD"
+        ):
             candidates.append((residual, row, rounded))
     candidates.sort(key=lambda item: (-item[0], item[1]["val_date"], item[1]["cpty_ref"]))
     if len(candidates) < CAUSE_TARGETS["ROUNDING"]:
@@ -653,9 +668,9 @@ def _row_key(row: dict[str, str]) -> tuple[str, str, str]:
     return row["cpty_id"], row["cpty_ref"], row["val_date"]
 
 
-def _planting_margin(internal: Decimal) -> Decimal:
-    percent = abs(internal) * TOLERANCE_RATE
-    tolerance = max(TOLERANCE_FLOOR, percent)
+def _planting_margin(internal: Decimal, parameters: PolicyParameters) -> Decimal:
+    percent = abs(internal) * parameters.tolerance_pct / Decimal("100")
+    tolerance = max(parameters.tolerance_abs_usd, percent)
     return tolerance * Decimal("1.5")
 
 
@@ -663,6 +678,7 @@ def detect_generated_breaks(
     trades: list[dict[str, str]],
     valuations: list[dict[str, str]],
     statements: list[dict[str, str]],
+    parameters: PolicyParameters,
 ) -> list[tuple[str, DetectedBreak]]:
     """Run domain detection and assign stable ids to generated rows."""
     trade_map = {row["trade_id"]: row for row in trades}
@@ -689,7 +705,7 @@ def detect_generated_breaks(
         )
         for row in statements
     ]
-    return assign_break_ids(detect(internals, external, GATE2))
+    return assign_break_ids(detect(internals, external, parameters))
 
 
 def _truth(

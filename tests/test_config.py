@@ -1,6 +1,5 @@
 """Settings load from the external env file, not a project-local .env."""
 
-from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -31,8 +30,6 @@ def test_settings_ignore_project_env(tmp_path: Path, monkeypatch: pytest.MonkeyP
 def test_settings_build_without_env_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("DATABASE_URL", raising=False)
     settings = _load_isolated(tmp_path / "missing.env")
-    assert isinstance(settings.senior_gate_usd, Decimal)
-    assert settings.senior_gate_usd == Decimal("25000")
     assert settings.database_url == ""
     assert settings.migrator_database_url == ""
     assert settings.loader_database_url == ""
