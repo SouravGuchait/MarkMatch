@@ -1,0 +1,8 @@
+# Single source of truth for thresholds used by BOTH the code (materiality, detection,
+# guardrails, the data generator) and the policy documents (rendered into {{name}} tokens).
+tolerance_abs_usd: 500
+tolerance_pct: 0.25          # percent of the internal valuation
+gate2_threshold_usd: 25000   # absolute difference at or above this needs a senior second approver
+rounding_unit_usd: 10000     # counterparty values rounded to this unit (see review item M1)
+confidence_floor: 0.6        # below this the case is escalated to manual handling
+max_reject_retries: 2

@@ -28,7 +28,7 @@ uv sync --dev
 uv run pre-commit install
 ```
 
-4. Put secrets in `your_desired_path/.env`. Copy `.env.example` there and replace the placeholders with your own values. Do not create a `.env` file inside this directory. If something else is already using host port 15672, set `RABBITMQ_MANAGEMENT_PORT=15673` in that external file.
+4. Store secrets only in `your_desired_path/.env`. Do not create a project-local `.env` file. If something else is already using host port 15672, set `RABBITMQ_MANAGEMENT_PORT=15673` in that external file.
 
 5. Build the images, then start the stack. `mm_build` is what prints the Dockerfile steps (`apt-get install default-mysql-client`, copy `app` and `alembic`, `uv sync --frozen --no-dev`). `mm_up` starts MySQL, Redis, RabbitMQ, runs migrations, and starts the API.
 
@@ -65,6 +65,8 @@ The pre-commit hooks run Ruff, Black, isort, BasedPyright, a secret scanner, and
 ```bash
 uv run pre-commit run --all-files
 ```
+
+Policy documents are authored under `data/policies/src/` and rendered into `data/policies/`, which is the directory ingestion reads. After changing policy text or `config/policy_parameters.yaml`, run `uv run python scripts/render_policies.py` and verify the committed output with `uv run python scripts/render_policies.py --check`.
 ```bash
 uv run python data/market/fetch_massive_fx.py --from 2026-02-27 --to 2026-03-06 --weekend-policy drop
 ```
